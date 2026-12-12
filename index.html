@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0b0b10" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="Client web pour SpicyAPI · Wan 3.0 Reference-to-Video (image + audio de référence)." />
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Wan Studio" />
+
+  <title>Wan Studio · SpicyAPI</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ============================== HEADER ============================== -->
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon.svg" alt="" width="28" height="28" />
+      <div>
+        <strong>Wan Studio</strong>
+        <small id="modelLabel">Wan 3.0 · Reference-to-Video</small>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="creditsPill" class="pill" type="button" title="Solde SpicyAPI (cliquer pour actualiser)">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="creditsValue">— $</span>
+      </button>
+      <button id="installBtn" class="icon-btn" type="button" title="Installer l'application" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>
+      </button>
+      <button id="settingsBtn" class="icon-btn" type="button" title="Réglages" aria-label="Réglages">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ============================ COLONNE FORMULAIRE ============================ -->
+    <section class="col col-form">
+
+      <!-- ---------- Clé API (affichée tant qu'aucune clé n'est enregistrée) ---------- -->
+      <article id="keyCard" class="card" hidden>
+        <h2>Clé API SpicyAPI</h2>
+        <p class="muted">Collez votre clé (<code>sk-spicy-…</code>). Elle reste uniquement dans ce navigateur (localStorage).</p>
+        <form id="keyForm" class="row">
+          <input id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="sk-spicy-..." required />
+          <button class="btn btn-primary" type="submit">Enregistrer</button>
+        </form>
+      </article>
+
+      <!-- ---------- Références ---------- -->
+      <article class="card">
+        <div class="card-head">
+          <h2>Références</h2>
+          <span class="muted small">Images : 10 max · Audio : 5 max, 15 s au total</span>
+        </div>
+
+        <!-- Images -->
+        <h3 class="label">Images (visage / personnage)</h3>
+        <div id="imageDrop" class="dropzone" tabindex="0" role="button" aria-label="Ajouter des images">
+          <input id="imageInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden />
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+          <span><strong>Ajouter des images</strong> ou glisser-déposer</span>
+          <small>JPEG · PNG · WebP · GIF — 10 Mo max chacune</small>
+        </div>
+        <div id="imageList" class="thumb-grid"></div>
+
+        <!-- Audio -->
+        <h3 class="label">Audio de référence (voix)</h3>
+        <div id="audioDrop" class="dropzone" tabindex="0" role="button" aria-label="Ajouter un fichier audio">
+          <input id="audioInput" type="file" accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/wave,.mp3,.wav" multiple hidden />
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <span><strong>Ajouter un audio</strong> MP3 / WAV</span>
+          <small>Export ElevenLabs conseillé · 15 s au total max</small>
+        </div>
+        <div id="audioList" class="audio-list"></div>
+        <div id="audioTotal" class="meter" hidden>
+          <div class="meter-bar"><span id="audioTotalBar"></span></div>
+          <small id="audioTotalText"></small>
+        </div>
+
+        <details class="url-adder">
+          <summary>Ajouter par URL (https:// ou spicy://)</summary>
+          <form id="urlForm" class="row">
+            <select id="urlKind" aria-label="Type">
+              <option value="image">Image</option>
+              <option value="audio">Audio</option>
+            </select>
+            <input id="urlInput" type="url" placeholder="https://… (lien direct vers le fichier)" />
+            <button class="btn" type="submit">Ajouter</button>
+          </form>
+        </details>
+      </article>
+
+      <!-- ---------- Prompt ---------- -->
+      <article class="card">
+        <div class="card-head">
+          <h2>Prompt</h2>
+          <span id="promptCount" class="muted small">0</span>
+        </div>
+        <div id="presetBar" class="chips" aria-label="Prompts types"></div>
+        <textarea id="prompt" rows="7" placeholder="Décrivez la scène : sujet (référence image 1), action, cadrage, mouvement de caméra, lumière, ce que la personne dit (synchronisé avec l'audio)…"></textarea>
+        <div class="row row-end">
+          <button id="savePresetBtn" class="btn btn-ghost small" type="button">+ Enregistrer comme preset</button>
+          <button id="clearPromptBtn" class="btn btn-ghost small" type="button">Effacer</button>
+        </div>
+      </article>
+
+      <!-- ---------- Paramètres ---------- -->
+      <article class="card">
+        <h2>Paramètres</h2>
+
+        <h3 class="label">Durée</h3>
+        <div class="segmented" id="durationGroup">
+          <label><input type="radio" name="duration" value="5" checked /><span>5 s</span></label>
+          <label><input type="radio" name="duration" value="10" /><span>10 s</span></label>
+          <label><input type="radio" name="duration" value="12" /><span>12 s</span></label>
+          <label><input type="radio" name="duration" value="15" /><span>15 s</span></label>
+        </div>
+
+        <h3 class="label">Résolution</h3>
+        <div class="segmented" id="resolutionGroup">
+          <label><input type="radio" name="resolution" value="480p" /><span>480p</span></label>
+          <label><input type="radio" name="resolution" value="720p" checked /><span>720p</span></label>
+          <label><input type="radio" name="resolution" value="1080p" /><span>1080p</span></label>
+        </div>
+
+        <h3 class="label">Format</h3>
+        <div class="segmented ratios" id="ratioGroup">
+          <label><input type="radio" name="aspect_ratio" value="9:16" checked /><span><i class="r r-9-16"></i>9:16</span></label>
+          <label><input type="radio" name="aspect_ratio" value="3:4" /><span><i class="r r-3-4"></i>3:4</span></label>
+          <label><input type="radio" name="aspect_ratio" value="1:1" /><span><i class="r r-1-1"></i>1:1</span></label>
+          <label><input type="radio" name="aspect_ratio" value="16:9" /><span><i class="r r-16-9"></i>16:9</span></label>
+        </div>
+
+        <label class="switch-row">
+          <span>
+            <strong>Sound</strong>
+            <small class="muted">Génère la piste audio de la vidéo (voix + ambiance)</small>
+          </span>
+          <input id="soundToggle" type="checkbox" class="switch" checked />
+        </label>
+
+        <details class="advanced">
+          <summary>Avancé</summary>
+          <div class="grid-2">
+            <label class="field">
+              <span>Seed <small class="muted">(0 = aléatoire)</small></span>
+              <input id="seedInput" type="number" min="0" max="2147483647" step="1" value="0" inputmode="numeric" />
+            </label>
+            <label class="field">
+              <span>Prompt expansion</span>
+              <select id="expansionSelect">
+                <option value="">Défaut du modèle</option>
+                <option value="true">Activée</option>
+                <option value="false">Désactivée</option>
+              </select>
+            </label>
+          </div>
+        </details>
+      </article>
+    </section>
+
+    <!-- ============================ COLONNE RÉSULTAT ============================ -->
+    <section class="col col-result">
+      <!-- ---------- Génération en cours / résultat ---------- -->
+      <article id="jobCard" class="card job" hidden>
+        <div class="card-head">
+          <h2>Génération</h2>
+          <span id="jobTimer" class="muted small mono">00:00</span>
+        </div>
+
+        <ol class="stepper" id="stepper">
+          <li data-step="upload">Upload</li>
+          <li data-step="queued">En file</li>
+          <li data-step="running">En cours</li>
+          <li data-step="done">Terminé</li>
+        </ol>
+        <p id="jobStatus" class="job-status">—</p>
+        <div id="uploadProgress" class="progress" hidden><span></span></div>
+
+        <div id="videoWrap" class="video-wrap" hidden>
+          <video id="resultVideo" controls playsinline loop preload="metadata"></video>
+        </div>
+
+        <div class="row job-actions">
+          <button id="downloadBtn" class="btn btn-primary" type="button" hidden>Télécharger</button>
+          <button id="openBtn" class="btn" type="button" hidden>Ouvrir</button>
+          <button id="stopPollBtn" class="btn btn-ghost" type="button" hidden>Arrêter le suivi</button>
+        </div>
+        <p id="jobMeta" class="muted small mono"></p>
+      </article>
+
+      <!-- ---------- Historique ---------- -->
+      <article class="card">
+        <div class="card-head">
+          <h2>Historique</h2>
+          <button id="clearHistoryBtn" class="btn btn-ghost small" type="button">Vider</button>
+        </div>
+        <ul id="historyList" class="history"></ul>
+        <p id="historyEmpty" class="muted">Aucune génération pour l'instant.</p>
+      </article>
+    </section>
+  </main>
+
+  <!-- ============================== BARRE GENERATE (sticky) ============================== -->
+  <footer class="generate-bar">
+    <div class="cost">
+      <small class="muted">Coût estimé</small>
+      <strong id="costValue">—</strong>
+      <small id="costHint" class="muted"></small>
+    </div>
+    <button id="generateBtn" class="btn btn-primary btn-lg" type="button">
+      <span class="btn-label">Generate</span>
+      <span class="spinner" aria-hidden="true"></span>
+    </button>
+  </footer>
+
+  <!-- ============================== MODALE RÉGLAGES ============================== -->
+  <dialog id="settingsDialog" class="sheet">
+    <form method="dialog" class="sheet-body" id="settingsForm">
+      <div class="card-head">
+        <h2>Réglages</h2>
+        <button class="icon-btn" value="cancel" aria-label="Fermer">✕</button>
+      </div>
+
+      <label class="field">
+        <span>Clé API</span>
+        <div class="row">
+          <input id="settingsKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-spicy-..." />
+          <button id="toggleKeyBtn" class="btn" type="button">Afficher</button>
+        </div>
+      </label>
+
+      <label class="field">
+        <span>Modèle</span>
+        <select id="modelSelect"></select>
+      </label>
+
+      <label class="switch-row">
+        <span>
+          <strong>Confirmer le coût avant lancement</strong>
+          <small class="muted">Affiche le devis SpicyAPI avant de débiter</small>
+        </span>
+        <input id="confirmCostToggle" type="checkbox" class="switch" checked />
+      </label>
+
+      <details class="advanced">
+        <summary>Avancé</summary>
+        <label class="field">
+          <span>URL de base de l'API</span>
+          <input id="baseUrlInput" type="url" placeholder="https://api.spicyapi.ai" />
+        </label>
+        <div class="row wrap">
+          <button id="testKeyBtn" class="btn" type="button">Tester la clé</button>
+          <button id="exportPresetsBtn" class="btn" type="button">Exporter presets</button>
+          <label class="btn">Importer presets<input id="importPresetsInput" type="file" accept="application/json" hidden /></label>
+          <button id="resetPresetsBtn" class="btn btn-ghost" type="button">Presets par défaut</button>
+        </div>
+      </details>
+
+      <div class="row row-end">
+        <button id="forgetKeyBtn" class="btn btn-danger" type="button">Oublier la clé</button>
+        <button id="saveSettingsBtn" class="btn btn-primary" value="default">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============================== MODALE CONFIRMATION COÛT ============================== -->
+  <dialog id="quoteDialog" class="sheet">
+    <form method="dialog" class="sheet-body">
+      <h2>Confirmer la génération</h2>
+      <dl class="quote">
+        <dt>Coût estimé</dt><dd id="quoteCost">—</dd>
+        <dt>Débit maximum</dt><dd id="quoteMax">—</dd>
+        <dt>Solde disponible</dt><dd id="quoteBalance">—</dd>
+      </dl>
+      <p class="muted small">Le montant est bloqué au lancement et remboursé si la génération échoue.</p>
+      <div class="row row-end">
+        <button class="btn btn-ghost" value="cancel">Annuler</button>
+        <button class="btn btn-primary" value="confirm">Lancer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============================== MODALE PREMIÈRE OUVERTURE ============================== -->
+  <dialog id="consentDialog" class="sheet">
+    <form method="dialog" class="sheet-body">
+      <h2>Avant de commencer</h2>
+      <p>Cette application génère du contenu pour adultes. En continuant, vous confirmez que :</p>
+      <ul class="consent">
+        <li>vous avez 18 ans ou plus ;</li>
+        <li>chaque visage et chaque voix utilisés sont <strong>les vôtres</strong>, ceux d'adultes ayant <strong>donné leur accord explicite</strong>, ou des personnages fictifs / générés ;</li>
+        <li>vous respectez les conditions d'utilisation de SpicyAPI et d'ElevenLabs.</li>
+      </ul>
+      <p class="muted small">Créer du contenu intime d'une personne réelle sans son consentement est illégal dans la plupart des pays.</p>
+      <div class="row row-end">
+        <button class="btn btn-primary" value="accept">J'ai compris</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Toasts -->
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <!-- Templates -->
+  <template id="historyItemTpl">
+    <li class="history-item">
+      <div class="h-thumb"><video muted playsinline preload="none"></video><span class="h-badge"></span></div>
+      <div class="h-body">
+        <p class="h-prompt"></p>
+        <p class="h-meta muted small mono"></p>
+        <div class="row h-actions">
+          <button class="btn small" data-act="reuse" type="button">Relancer</button>
+          <button class="btn small" data-act="view" type="button">Voir</button>
+          <button class="btn small" data-act="download" type="button">⤓</button>
+          <button class="btn btn-ghost small" data-act="delete" type="button" aria-label="Supprimer">✕</button>
+        </div>
+      </div>
+    </li>
+  </template>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

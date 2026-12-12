@@ -1,0 +1,20 @@
+# OS / éditeurs
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Secrets éventuels (la clé API ne doit JAMAIS être commitée)
+.env
+.env.*
+*.key
+
+# Médias de test locaux
+samples/
+*.mp4
+*.mp3
+*.wav
+
+# Claude Code
+.claude/
